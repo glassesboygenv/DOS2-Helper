@@ -39,4 +39,4 @@ pip install -r requirements.txt
 python run.py          # รัน
 python -m pytest -q    # เทสต์
 ```
-ทุกครั้งที่ push ขึ้น `main` GitHub Actions จะเทสต์และสร้าง `DOS2Helper.exe` ไว้ใน Artifacts ถ้า push tag `v*` จะสร้าง Release ให้ด้วย
+ทุกครั้งที่ push ขึ้น `main` GitHub Actions จะเทสต์และสร้าง `DOS2Helper.exe` ไว้ใน Artifacts และสร้าง Release ใหม่พร้อมไฟล์ .exe ให้ทุกครั้ง
