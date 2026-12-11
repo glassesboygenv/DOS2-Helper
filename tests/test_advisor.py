@@ -1,8 +1,12 @@
 from types import SimpleNamespace
 
 import anthropic
-import httpx
 import pytest
+
+try:  # newer anthropic SDKs ship their HTTP client as httpx2
+    import httpx2 as httpx
+except ImportError:
+    import httpx
 
 from dos2helper.advisor import ALLOWED_DOMAINS, Advisor, AdvisorError
 
