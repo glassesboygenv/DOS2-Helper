@@ -16,3 +16,11 @@ def test_encode_downscales_4k():
 def test_encode_keeps_small_image_size():
     data = encode_image(Image.new("RGBA", (800, 600)))
     assert Image.open(io.BytesIO(data)).size == (800, 600)
+
+
+def test_game_exe_matching():
+    from dos2helper.capture import is_game_exe
+
+    assert is_game_exe(r"C:\Steam\steamapps\common\Divinity Original Sin 2\DefEd\bin\EoCApp.exe")
+    assert not is_game_exe(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+    assert not is_game_exe(r"C:\Users\me\AppData\Local\AnthropicClaude\claude.exe")

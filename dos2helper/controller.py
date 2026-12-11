@@ -42,7 +42,7 @@ class ThreadRunner(QObject):
 class Controller(QObject):
     _status = Signal(str)
 
-    def __init__(self, overlay, advisor, capture: Callable[[], bytes], party_path: Path,
+    def __init__(self, overlay, advisor, capture: Callable[[], object], party_path: Path,
                  log_dir: Path, runner=None):
         super().__init__()
         self.overlay = overlay
@@ -66,7 +66,7 @@ class Controller(QObject):
 
         def job():
             time.sleep(CAPTURE_DELAY)
-            image = self.capture()
+            image = self._grab()
             self._status.emit(LOOKING)
             party = party_summary(load_party(self.party_path))
             return self.advisor.advise(image, party)
@@ -91,7 +91,7 @@ class Controller(QObject):
 
         def job():
             time.sleep(CAPTURE_DELAY)
-            image = self.capture()
+            image = self._grab()
             self._status.emit(READING_PARTY)
             return self.advisor.read_party(image)
 
@@ -113,6 +113,13 @@ class Controller(QObject):
         self.overlay.show_message("\n".join(lines), autohide_ms=8000)
 
     # --- helpers --------------------------------------------------------
+    def _grab(self) -> bytes:
+        """Screenshot the game and point the overlay at the game's monitor."""
+        shot = self.capture()
+        jpeg = getattr(shot, "jpeg", shot)
+        self.overlay.target_screen = getattr(shot, "monitor", None)
+        return jpeg
+
     @staticmethod
     def _error_text(err: Exception) -> str:
         if isinstance(err, AdvisorError):

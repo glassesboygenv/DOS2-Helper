@@ -134,3 +134,30 @@ def test_hotkey_bridge_routes_keys(qapp):
     for k in ("f9", "f10", "esc", "f5"):
         b.handle(k)
     assert hits == ["a", "p"]
+
+
+class FakeScreen:
+    def __init__(self, name):
+        self._name = name
+
+    def name(self):
+        return self._name
+
+
+def test_pick_screen_matches_game_monitor():
+    from dos2helper.overlay import pick_screen
+
+    a, b = FakeScreen(r"\\.\DISPLAY1"), FakeScreen(r"\\.\DISPLAY2")
+    assert pick_screen([a, b], r"\\.\DISPLAY2", a) is b
+    assert pick_screen([a, b], None, a) is a
+    assert pick_screen([a, b], r"\\.\DISPLAY9", a) is a
+
+
+def test_controller_points_overlay_at_game_monitor(qapp, tmp_path):
+    from dos2helper.capture import Shot
+
+    c = Controller(Overlay(), FakeAdvisor(), lambda: Shot(b"img", r"\\.\DISPLAY2"),
+                   tmp_path / "p.json", tmp_path / "l", runner=SyncRunner())
+    c.on_advise()
+    assert c.overlay.target_screen == r"\\.\DISPLAY2"
+    assert c.overlay.text.toPlainText() == "✅ ข้อ 1"
